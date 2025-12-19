@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tanvi Fashion | Live Cloud Store</title>
+    <meta name="description" content="Surat's Best Sarees & Kurtis - Shop Now!">
+    <meta name="theme-color" content="#d946ef">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #d946ef; --primary-dark: #a21caf; --secondary: #6366f1;
+            --bg: #050505; --surface: #111111; --surface-light: #1a1a1a;
+            --text-main: #ffffff; --text-muted: #a1a1aa; --border: #262626; 
+            --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
+            --grad: linear-gradient(135deg, #d946ef 0%, #6366f1 100%);
+        }
+        body.light-mode {
+            --bg: #f3f4f6; --surface: #ffffff; --surface-light: #f9fafb;
+            --text-main: #111827; --text-muted: #6b7280; --border: #e5e7eb;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: var(--bg); color: var(--text-main); transition: 0.3s; overflow-x: hidden; }
+        
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pop { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        @keyframes slide-left { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .sync-indicator {
+            position: fixed; top: 80px; right: 20px; background: var(--success);
+            color: white; padding: 8px 16px; border-radius: 20px; font-size: 12px;
+            font-weight: 700; z-index: 1001; display: flex; align-items: center; gap: 8px;
+        }
+        .sync-indicator.syncing { background: var(--warning); }
+        .sync-indicator.error { background: var(--danger); }
+        .sync-icon { animation: spin 1s linear infinite; }
+
+        .top-marquee {
+            background: var(--grad); color: white; padding: 10px 0; overflow: hidden;
+            font-weight: 700; font-size: 13px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .marquee-content { display: flex; white-space: nowrap; animation: slide-left 30s linear infinite; }
+        .marquee-content span { padding: 0 40px; }
+
+        header {
+            background: rgba(17, 17, 17, 0.85); backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--border); padding: 15px 5%;
+            position: sticky; top: 0; z-index: 1000;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .logo {
+            font-size: 1.8rem; font-weight: 800; background: var(--grad);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer;
+        }
+        .actions { display: flex; gap: 12px; }
+        .btn-icon {
+            width: 44px; height: 44px; border-radius: 14px; background: var(--surface-light);
+            border: 1px solid var(--border); color: var(--text-main);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.3s; position: relative;
+        }
+        .btn-icon:hover { border-color: var(--primary); transform: translateY(-2px); color: var(--primary); }
+        .dot {
+            position: absolute; top: -4px; right: -4px; background: var(--primary); color: white;
+            font-size: 10px; width: 20px; height: 20px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; border: 3px solid var(--bg);
+        }
+
+        .main-container { max-width: 1400px; margin: 0 auto; padding: 30px 5%; }
+        .search-box { position: relative; max-width: 600px; margin: 0 auto 30px; }
+        .search-input {
+            width: 100%; padding: 18px 25px 18px 55px; background: var(--surface);
+            border: 1px solid var(--border); border-radius: 20px;
+            color: var(--text-main); font-size: 1rem;
+        }
+        .search-input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 15px rgba(217, 70, 239, 0.2); }
+        .search-icon { position: absolute; left: 22px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+
+        .filter-bar {
+            display: flex; gap: 10px; overflow-x: auto; padding: 10px 0 20px; margin-bottom: 20px;
+        }
+        .filter-chip {
+            padding: 8px 16px; border-radius: 20px; border: 1px solid var(--border);
+            background: var(--surface-light); color: var(--text-main); white-space: nowrap;
+            cursor: pointer; transition: 0.2s; font-size: 14px; font-weight: 600;
+        }
+        .filter-chip:hover, .filter-chip.active { background: var(--primary); border-color: var(--primary); color: white; }
+
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; }
+        .card {
+            background: var(--surface); border-radius: 25px; border: 1px solid var(--border);
+            overflow: hidden; transition: 0.4s; cursor: pointer;
+        }
+        .card:hover { transform: translateY(-10px); border-color: var(--primary); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+        .img-wrap { width: 100%; height: 400px; position: relative; overflow: hidden; }
+        .img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .card:hover .img-wrap img { transform: scale(1.08); }
+        .badge {
+            position: absolute; top: 15px; left: 15px; background: var(--primary);
+            color: white; padding: 5px 12px; border-radius: 10px; font-size: 11px; font-weight: 700;
+        }
+        .info { padding: 20px; }
+        .price { font-size: 1.5rem; font-weight: 800; margin: 10px 0; }
+        .old-p { font-size: 1rem; color: var(--text-muted); text-decoration: line-through; margin-left: 8px; font-weight: 400; }
+        .btn-buy {
+            width: 100%; padding: 14px; background: var(--grad); color: white;
+            border: none; border-radius: 15px; font-weight: 700; cursor: pointer; transition: 0.3s;
+        }
+        .btn-buy:hover { opacity: 0.9; transform: scale(1.02); }
+
+        .overlay {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92);
+            backdrop-filter: blur(10px); z-index: 2000; overflow-y: auto; padding: 20px;
+        }
+        .modal {
+            background: var(--surface); max-width: 900px; margin: 20px auto;
+            border-radius: 30px; padding: 40px; border: 1px solid var(--border);
+            position: relative; animation: pop 0.4s ease-out;
+        }
+        .close {
+            position: absolute; top: 25px; right: 25px; font-size: 28px;
+            cursor: pointer; color: var(--text-muted); transition: 0.2s;
+        }
+        .close:hover { color: var(--danger); }
+        .inp {
+            width: 100%; padding: 15px; margin-bottom: 15px; background: var(--surface-light);
+            border: 1px solid var(--border); border-radius: 15px; color: var(--text-main); font-size: 16px;
+        }
+        .inp:focus { border-color: var(--primary); outline: none; }
+
+        .upload-zone {
+            border: 2px dashed var(--border); border-radius: 20px; padding: 40px;
+            text-align: center; cursor: pointer; transition: 0.3s; margin-bottom: 15px;
+        }
+        .upload-zone:hover { border-color: var(--primary); background: var(--surface-light); }
+        .upload-zone.drag-over { border-color: var(--primary); background: var(--surface-light); }
+        
+        .preview-img {
+            width: 100%; max-width: 300px; height: 300px; object-fit: cover;
+            border-radius: 15px; margin: 15px auto; display: block;
+        }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .stat-card {
+            background: var(--surface-light); padding: 20px; border-radius: 20px;
+            border-left: 4px solid var(--primary);
+        }
+        .stat-card h4 { color: var(--text-muted); font-size: 11px; margin-bottom: 5px; text-transform: uppercase; }
+        .stat-card b { font-size: 1.6rem; }
+
+        .tab-btn {
+            padding: 10px 20px; border-radius: 12px; border: 1px solid var(--border);
+            background: var(--surface-light); color: var(--text-main); cursor: pointer;
+            transition: 0.2s; font-weight: 600; font-size: 14px;
+        }
+        .tab-btn:hover { border-color: var(--primary); }
+        .tab-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
+
+        .order-row {
+            background: var(--surface-light); padding: 20px; border-radius: 15px;
+            margin-bottom: 12px; border: 1px solid var(--border);
+        }
+        .status-tag {
+            padding: 4px 10px; border-radius: 6px; font-size: 11px;
+            font-weight: 800; text-transform: uppercase;
+        }
+        .st-pending { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+        .st-confirmed { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+        .st-shipped { background: rgba(168, 85, 247, 0.15); color: #a855f7; }
+        .st-delivered { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+
+        .social-dock {
+            position: fixed; bottom: 30px; right: 30px; z-index: 1500;
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        .s-link {
+            width: 55px; height: 55px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 22px; box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            transition: 0.3s; cursor: pointer;
+        }
+        .s-link:hover { transform: scale(1.1) rotate(8deg); }
+
+        @media (max-width: 768px) {
+            .product-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+            .img-wrap { height: 240px; }
+            .modal { padding: 20px; }
+            .logo { font-size: 1.4rem; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sync-indicator" id="syncIndicator">
+        <i class="fas fa-check-circle"></i> <span>Synced</span>
+    </div>
+
+    <div class="top-marquee">
+        <div class="marquee-content" id="bannerContent"></div>
+    </div>
+
+    <header>
+        <div class="logo" onclick="location.reload()">TANVI FASHION</div>
+        <div class="actions">
+            <div class="btn-icon" onclick="toggleT()"><i id="tIcon" class="fas fa-moon"></i></div>
+            <div class="btn-icon" onclick="openWishlist()">
+                <i class="fas fa-heart"></i>
+                <div class="dot" id="wishCount">0</div>
+            </div>
+            <div class="btn-icon" onclick="openBag()">
+                <i class="fas fa-shopping-cart"></i>
+                <div class="dot" id="cartCount">0</div>
+            </div>
+            <div class="btn-icon" onclick="shareStore()"><i class="fas fa-share-alt"></i></div>
+            <div class="btn-icon" onclick="authAdmin()"><i class="fas fa-user-shield"></i></div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="search-box">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="pSearch" class="search-input" placeholder="Search Saree, Kurti, Color... (प्रोडक्ट खोजें)" onkeyup="filterP()">
+        </div>
+
+        <div class="filter-bar" id="filterBar"></div>
+        <div class="product-grid" id="pGrid"></div>
+    </div>
+
+    <!-- MODALS -->
+    <div id="cartModal" class="overlay">
+        <div class="modal">
+            <span class="close" onclick="closeAll()">&times;</span>
+            <h2 style="margin-bottom:20px">🛍️ Your Cart</h2>
+            <div id="bagItems" style="margin-bottom:25px;"></div>
+            
+            <div style="display:flex; justify-content:space-between; padding:12px 0; border-top:1px solid var(--border)">
+                <span>Subtotal:</span><b id="bagSubtotal">₹0</b>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:12px 0; color:var(--success)">
+                <span>Discount:</span><b id="bagDiscount">₹0</b>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:12px 0; border-top:2px solid var(--border); margin-bottom:20px">
+                <h3>Total:</h3><h3 id="bagTotal" style="color:var(--primary)">₹0</h3>
+            </div>
+
+            <div style="display:flex; gap:8px; margin-bottom:20px">
+                <input type="text" id="couponCode" class="inp" placeholder="Coupon Code" style="margin:0">
+                <button class="btn-buy" style="width:auto; padding:0 20px" onclick="applyCoupon()">Apply</button>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <input type="text" id="oName" class="inp" placeholder="Full Name">
+                <input type="tel" id="oPhone" class="inp" placeholder="WhatsApp Number">
+            </div>
+            <textarea id="oAddr" class="inp" placeholder="Complete Address with Pincode" rows="3"></textarea>
+
+            <h4 style="margin-bottom:12px">Payment Method:</h4>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:25px">
+                <button id="mOnline" class="btn-buy" onclick="setM('Online')">💳 Online</button>
+                <button id="mCod" class="btn-buy" onclick="setM('COD')">💵 COD</button>
+            </div>
+
+            <div id="qrSec" style="display:none; text-align:center; padding:20px; background:white; border-radius:20px; margin-bottom:20px">
+                <img id="qrImg" src="" style="width:200px; border-radius:10px; margin-bottom:10px">
+                <p id="upiTxt" style="color:black; font-weight:800; margin-bottom:5px"></p>
+                <p style="color:#666; font-size:12px">Scan & pay, then share screenshot</p>
+            </div>
+
+            <button class="btn-buy" onclick="placeOrder()">📦 Place Order via WhatsApp</button>
+        </div>
+    </div>
+
+    <div id="wishModal" class="overlay">
+        <div class="modal">
+            <span class="close" onclick="closeAll()">&times;</span>
+            <h2 style="margin-bottom:20px">❤️ Your Wishlist</h2>
+            <div id="wishItems"></div>
+        </div>
+    </div>
+
+    <div id="productModal" class="overlay">
+        <div class="modal" style="max-width:1000px">
+            <span class="close" onclick="closeAll()">&times;</span>
+            <div id="productDetail"></div>
+        </div>
+    </div>
+
+    <div id="adminModal" class="overlay">
+        <div class="modal" style="max-width:1200px">
+            <span class="close" onclick="closeAll()">&times;</span>
+            <h2 style="margin-bottom:30px">👑 Admin Dashboard</h2>
+
+            <div class="stats-grid">
+                <div class="stat-card"><h4>Revenue</h4><b id="stRev" style="color:var(--success)">₹0</b></div>
+                <div class="stat-card"><h4>Pending</h4><b id="stPen" style="color:var(--warning)">0</b></div>
+                <div class="stat-card"><h4>Orders</h4><b id="stTot">0</b></div>
+                <div class="stat-card"><h4>Products</h4><b id="stProd">0</b></div>
+                <div class="stat-card"><h4>Low Stock</h4><b id="stLow" style="color:var(--danger)">0</b></div>
+                <div class="stat-card"><h4>Customers</h4><b id="stCust">0</b></div>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-bottom:25px; overflow-x:auto; padding-bottom:5px; flex-wrap:wrap">
+                <button id="t1" class="tab-btn active" onclick="goT('orders')">📦 Orders</button>
+                <button id="t2" class="tab-btn" onclick="goT('inventory')">📊 Inventory</button>
+                <button id="t3" class="tab-btn" onclick="goT('settings')">⚙️ Settings</button>
+                <button id="t4" class="tab-btn" onclick="goT('customers')">👥 Customers</button>
+                <button class="tab-btn" style="background:#1D6F42; color:white; border:none" onclick="exportCSV('full')">📥 Full CSV</button>
+                <button class="tab-btn" style="background:#3b82f6; color:white; border:none" onclick="exportCSV('today')">📅 Today</button>
+                <button class="tab-btn" style="background:#25D366; color:white; border:none" onclick="waReport()">📊 WA Report</button>
+            </div>
+
+            <div id="tabO"><div id="orderList"></div></div>
+            
+            <div id="tabI" style="display:none">
+                <div style="margin-bottom:20px">
+                    <div class="upload-zone" id="uploadZone">
+                        <i class="fas fa-cloud-upload-alt" style="font-size:48px; color:var(--primary); margin-bottom:15px"></i>
+                        <h3>Upload Product Image</h3>
+                        <p style="color:var(--text-muted); font-size:14px; margin-top:8px">Click or drag image</p>
+                        <input type="file" id="imgInput" accept="image/*" style="display:none">
+                    </div>
+                    <img id="imgPreview" class="preview-img" style="display:none">
+                </div>
+
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-bottom:20px">
+                    <input type="text" id="inN" class="inp" placeholder="Product Name">
+                    <input type="number" id="inP" class="inp" placeholder="Price">
+                    <input type="number" id="inStock" class="inp" placeholder="Stock">
+                    <input type="text" id="inC" class="inp" placeholder="Category">
+                    <input type="text" id="inColor" class="inp" placeholder="Color">
+                </div>
+                <button class="btn-buy" onclick="addP()">➕ Add Product</button>
+                <div id="invList" style="margin-top:30px"></div>
+            </div>
+
+            <div id="tabS" style="display:none">
+                <div style="max-width:600px">
+                    <label style="display:block; margin-bottom:5px; font-weight:600">WhatsApp:</label>
+                    <input type="tel" id="sWhatsapp" class="inp">
+                    
+                    <label style="display:block; margin-bottom:5px; font-weight:600">UPI ID:</label>
+                    <input type="text" id="sUpi" class="inp">
+                    
+                    <label style="display:block; margin-bottom:5px; font-weight:600">QR URL:</label>
+                    <input type="text" id="sQr" class="inp">
+                    
+                    <label style="display:block; margin-bottom:5px; font-weight:600">Discount %:</label>
+                    <input type="number" id="sDisc" class="inp">
+                    
+                    <label style="display:block; margin-bottom:5px; font-weight:600">Banner:</label>
+                    <input type="text" id="sBan" class="inp">
+                    
+                    <h3 style="margin:20px 0">Coupons</h3>
+                    <div style="display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:10px; margin-bottom:10px">
+                        <input type="text" id="cCode" class="inp" placeholder="Code">
+                        <input type="number" id="cDisc" class="inp" placeholder="Discount ₹">
+                        <input type="number" id="cMin" class="inp" placeholder="Min ₹">
+                        <button class="btn-buy" onclick="addCoupon()">Add</button>
+                    </div>
+                    <div id="couponList"></div>
+                    
+                    <button class="btn-buy" onclick="saveConfig()">💾 Save Settings</button>
+                </div>
+            </div>
+
+            <div id="tabCust" style="display:none">
+                <div id="custList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="social-dock">
+        <div class="s-link" style="background:radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%,#d6249f 60%,#285AEB 90%)" onclick="window.open('https://www.instagram.com/tanvi.fashionstore')">
+            <i class="fab fa-instagram"></i>
+        </div>
+        <div class="s-link" style="background:#25D366" id="waBtn">
+            <i class="fab fa-whatsapp"></i>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_PIN = "1012";
+        const STORE_ID = "tanvi-fashion-store";
+
+        let inventory = [];
+        let orders = [];
+        let customers = [];
+        let config = {
+            whatsapp: '919673052734',
+            upi: 'tanvi@upi',
+            qr: 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=upi://pay?pa=tanvi@upi',
+            disc: 20,
+            banner: '✨ TANVI FASHION: SURAT SAREES & KURTIS - 20% OFF | FREE SHIPPING ✨',
+            coupons: [{code:'FIRST100', disc:100, minOrder:1000}]
+        };
+        let wishlist = [];
+        let cart = [];
+        let method = 'Online';
+        let currentFilter = {cat:'', price:'', color:''};
+        let uploadedImage = '';
+        let appliedCoupon = null;
+
+        async function init() {
+            showSync('syncing');
+            await loadAllData();
+            renderFilters();
+            renderP(inventory);
+            updateBanner();
+            updateBadges();
+            updateWhatsAppButton();
+            
+            const theme = localStorage.getItem('TF_THEME');
+            if(theme === 'light') {
+                document.body.classList.add('light-mode');
+                document.getElementById('tIcon').className = 'fas fa-sun';
+            }
+
+            wishlist = JSON.parse(localStorage.getItem('TF_WISH') || '[]');
+            cart = JSON.parse(localStorage.getItem('TF_CART') || '[]');
+            updateBadges();
+
+            setupImageUpload();
+            checkLowStock();
+            handleDeepLink();
+            showSync('synced');
+            
+            setInterval(autoRefresh, 30000);
+        }
+
+        async function loadAllData() {
+            try {
+                const [invData, ordData, cfgData, custData] = await Promise.all([
+                    window.storage.get(STORE_ID + '-inventory', true),
+                    window.storage.get(STORE_ID + '-orders', true),
+                    window.storage.get(STORE_ID + '-config', true),
+                    window.storage.get(STORE_ID + '-customers', true)
+                ]);
+                
+                inventory = invData ? JSON.parse(invData.value) : getDefaultProducts();
+                orders = ordData ? JSON.parse(ordData.value) : [];
+                config = cfgData ? JSON.parse(cfgData.value) : config;
+                customers = custData ? JSON.parse(custData.value) : [];
+            } catch(err) {
+                console.log('Using defaults');
+                inventory = getDefaultProducts();
+            }
+        }
+
+        function getDefaultProducts() {
+            return [
+                {id:1, name:'Luxe Sabyasachi Saree', price:5500, image:'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=500', cat:'Saree', stock:25, color:'Red'},
+                {id:2, name:'Elegant Floral Kurti', price:2200, image:'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=500', cat:'Kurti', stock:30, color:'Pink'},
+                {id:3, name:'Designer Wedding Saree', price:8900, image:'https://images.unsplash.com/photo-1583391733981-e20f040ccf10?w=500', cat:'Saree', stock:15, color:'Gold'}
+            ];
+        }
+
+        async function saveData(key, data) {
+            try {
+                showSync('syncing');
+                await window.storage.set(STORE_ID + '-' + key, JSON.stringify(data), true);
+                showSync('synced');
+            } catch(err) {
+                showSync('error');
+                console.error('Save error:', err);
+            }
+        }
+
+        function showSync(status) {
+            const ind = document.getElementById('syncIndicator');
+            ind.style.display = 'flex';
+            
+            if(status === 'syncing') {
+                ind.className = 'sync-indicator syncing';
+                ind.innerHTML = '<i class="fas fa-sync-alt sync-icon"></i><span>Syncing...</span>';
+            } else if(status === 'synced') {
+                ind.className = 'sync-indicator';
+                ind.innerHTML = '<i class="fas fa-check-circle"></i><span>Synced</span>';
+                setTimeout(() => ind.style.display = 'none', 2000);
+            } else if(status === 'error') {
+                ind.className = 'sync-indicator error';
+                ind.innerHTML = '<i class="fas fa-exclamation-circle"></i><span>Error</span>';
+                setTimeout(() => ind.style.display = 'none', 3000);
+            }
+        }
+
+        async function autoRefresh() {
+            await loadAllData();
+            renderP(inventory);
+            renderFilters();
+            updateBanner();
+            updateWhatsAppButton();
+        }
+
+        function updateBanner() {
+            document.getElementById('bannerContent').innerHTML = `<span>${config.banner}</span><span>${config.banner}</span>`;
+        }
+
+        function updateWhatsAppButton() {
+            document.getElementById('waBtn').onclick = () => window.open(`https://wa.me/${config.whatsapp}?text=Hi! I want to shop`);
+        }
+
+        function setupImageUpload() {
+            const zone = document.getElementById('uploadZone');
+            const input = document.getElementById('imgInput');
+
+            zone.onclick = () => input.click();
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if(file) handleImageFile(file);
+            };
+
+            zone.ondragover = (e) => {
+                e.preventDefault();
+                zone.classList.add('drag-over');
+            };
+            zone.ondragleave = () => zone.classList.remove('drag-over');
+            zone.ondrop = (e) => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                const file = e.dataTransfer.files[0];
+                if(file && file.type.startsWith('image/')) handleImageFile(file);
+            };
+        }
+
+        function handleImageFile(file) {
+            if(file.size > 500000) {
+                showToast('Image too large! Max 500KB', true);
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                uploadedImage = e.target.result;
+                document.getElementById('imgPreview').src = uploadedImage;
+                document.getElementById('imgPreview').style.display = 'block';
+                showToast('✅ Image ready!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleDeepLink() {
+            const params = new URLSearchParams(window.location.search);
+            const prodId = params.get('product');
+            if(prodId) {
+                setTimeout(() => viewProduct(parseInt(prodId)), 1000);
+            }
+        }
+
+        function updateBadges() {
+            document.getElementById('cartCount').innerText = cart.reduce((s, i) => s + (i.qty || 1), 0);
+            document.getElementById('wishCount').innerText = wishlist.length;
+        }
+
+        function renderFilters() {
+            const cats = [...new Set(inventory.map(p => p.cat))];
+            const colors = [...new Set(inventory.map(p => p.color).filter(Boolean))];
+            
+            let html = '<div class="filter-chip" onclick="clearFilters()">All</div>';
+            cats.forEach(c => html += `<div class="filter-chip" onclick="setFilter('cat','${c}')">${c}</div>`);
+            html += '<div class="filter-chip" onclick="setFilter(\'price\',\'low\')">Under ₹3000</div>';
+            html += '<div class="filter-chip" onclick="setFilter(\'price\',\'high\')">₹3000+</div>';
+            colors.forEach(c => html += `<div class="filter-chip" onclick="setFilter('color','${c}')">${c}</div>`);
+            
+            document.getElementById('filterBar').innerHTML = html;
+        }
+
+        function setFilter(type, val) {
+            currentFilter[type] = currentFilter[type] === val ? '' : val;
+            renderP(inventory);
+        }
+
+        function clearFilters() {
+            currentFilter = {cat:'', price:'', color:''};
+            renderP(inventory);
+        }
+
+        function renderP(data) {
+            const grid = document.getElementById('pGrid');
+            const filtered = data.filter(p => {
+                if(p.stock <= 0) return false;
+                if(currentFilter.cat && p.cat !== currentFilter.cat) return false;
+                if(currentFilter.color && p.color !== currentFilter.color) return false;
+                if(currentFilter.price === 'low' && p.price >= 3000) return false;
+                if(currentFilter.price === 'high' && p.price < 3000) return false;
+                return true;
+            });
+
+            grid.innerHTML = filtered.map(p => {
+                const final = Math.round(p.price * (1 - config.disc/100));
+                const inWish = wishlist.includes(p.id);
+                
+                return `
+                <div class="card">
+                    <div class="img-wrap" onclick="viewProduct(${p.id})">
+                        <span class="badge">${p.cat}</span>
+                        ${p.stock <= 10 ? `<span class="badge" style="background:var(--danger); left:auto; right:15px">Only ${p.stock}</span>` : ''}
+                        <img src="${p.image}" alt="${p.name}">
+                        <div style="position:absolute; top:15px; right:15px; background:rgba(0,0,0,0.7); width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; z-index:10" onclick="event.stopPropagation(); toggleWish(${p.id})">
+                            <i class="fas fa-heart" style="color:${inWish?'var(--danger)':'white'}"></i>
+                        </div>
+                    </div>
+                    <div class="info">
+                        <h3 style="font-size:1.1rem; margin-bottom:5px">${p.name}</h3>
+                        <div style="color:var(--text-muted); font-size:13px; margin-bottom:8px">${p.color || 'Mixed'}</div>
+                        <div class="price">₹${final} <span class="old-p">₹${p.price}</span></div>
+                        <div style="display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:12px">
+                            <button class="btn-buy" onclick="event.stopPropagation(); addToCart(${p.id})">Add to Cart</button>
+                            <button class="btn-buy" style="width:50px; padding:0" onclick="event.stopPropagation(); shareProduct(${p.id})">
+                                <i class="fas fa-share-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            if(filtered.length === 0) {
+                grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:80px 20px"><i class="fas fa-search" style="font-size:60px; color:var(--text-muted); margin-bottom:20px"></i><h3>No products found</h3></div>';
+            }
+        }
+
+        function addToCart(id) {
+            const existing = cart.find(c => c.id === id);
+            const prod = inventory.find(p => p.id === id);
+            
+            if(!prod || prod.stock <= 0) return showToast('Out of stock!', true);
+            
+            if(existing) {
+                if(existing.qty >= prod.stock) return showToast('Max stock!', true);
+                existing.qty++;
+            } else {
+                cart.push({...prod, qty:1});
+            }
+            
+            localStorage.setItem('TF_CART', JSON.stringify(cart));
+            updateBadges();
+            showToast('Added to cart! 🛒');
+        }
+
+        function toggleWish(id) {
+            const idx = wishlist.indexOf(id);
+            if(idx > -1) {
+                wishlist.splice(idx, 1);
+                showToast('Removed from wishlist');
+            } else {
+                wishlist.push(id);
+                showToast('Added to wishlist ❤️');
+            }
+            localStorage.setItem('TF_WISH', JSON.stringify(wishlist));
+            updateBadges();
+            renderP(inventory);
+        }
+
+        function shareProduct(id) {
+            const prod = inventory.find(p => p.id === id);
+            const final = Math.round(prod.price * (1 - config.disc/100));
+            const url = window.location.href.split('?')[0] + '?product=' + id;
+            const msg = `✨ *${prod.name}*\n\n💰 Only ₹${final} (${config.disc}% OFF!)\n🏷️ ${prod.cat}\n🎨 ${prod.color}\n\n🛍️ Shop now:\n${url}`;
+            
+            if(navigator.share) {
+                navigator.share({title: prod.name, text: msg, url: url}).catch(() => {
+                    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`);
+                });
+            } else {
+                window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`);
+            }
+        }
+
+        function shareStore() {
+            const url = window.location.href.split('?')[0];
+            const msg = `🌟 *TANVI FASHION*\n\nSurat's Best Collection!\n✨ ${config.disc}% OFF\n📦 Free Shipping\n\n${url}`;
+            
+            if(navigator.share) {
+                navigator.share({title: 'Tanvi Fashion', text: msg, url: url}).catch(() => {
+                    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`);
+                });
+            } else {
+                window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`);
+            }
+        }
+
+        function viewProduct(id) {
+            const p = inventory.find(pr => pr.id === id);
+            if(!p) return;
+            
+            const final = Math.round(p.price * (1 - config.disc/100));
+            
+            document.getElementById('productDetail').innerHTML = `
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:30px">
+                    <div><img src="${p.image}" style="width:100%; border-radius:20px" alt="${p.name}"></div>
+                    <div>
+                        <span class="badge" style="position:static; margin-bottom:15px; display:inline-block">${p.cat}</span>
+                        <h2 style="margin-bottom:10px">${p.name}</h2>
+                        <div class="price" style="font-size:2rem">₹${final} <span class="old-p" style="font-size:1.2rem">₹${p.price}</span></div>
+                        <div style="padding:15px; background:var(--surface-light); border-radius:15px; margin:20px 0">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:10px">
+                                <span style="color:var(--text-muted)">Color:</span><b>${p.color}</b>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:10px">
+                                <span style="color:var(--text-muted)">Stock:</span><b style="color:${p.stock<=10?'var(--danger)':'var(--success)'};">${p.stock} available</b>
+                            </div>
+                            <div style="display:flex; justify-content:space-between">
+                                <span style="color:var(--text-muted)">Category:</span><b>${p.cat}</b>
+                            </div>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
+                            <button class="btn-buy" onclick="addToCart(${p.id}); closeAll()">Add to Cart</button>
+                            <button class="btn-buy" onclick="buyNow(${p.id})">Buy Now</button>
+                        </div>
+                        <button style="width:100%; margin-top:10px; padding:12px; background:var(--surface-light); border:1px solid var(--border); border-radius:12px; color:var(--text-main); cursor:pointer" onclick="shareProduct(${p.id})">
+                            <i class="fas fa-share-alt"></i> Share on WhatsApp
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('productModal').style.display = 'block';
+        }
+
+        function buyNow(id) {
+            const prod = inventory.find(p => p.id === id);
+            cart = [{...prod, qty:1}];
+            localStorage.setItem('TF_CART', JSON.stringify(cart));
+            updateBadges();
+            closeAll();
+            openBag();
+        }
+
+        function openWishlist() {
+            const items = inventory.filter(p => wishlist.includes(p.id));
+            const html = items.length > 0 ? items.map(p => {
+                const final = Math.round(p.price * (1 - config.disc/100));
+                return `
+                    <div style="display:flex; gap:15px; padding:15px; background:var(--surface-light); border-radius:15px; margin-bottom:12px">
+                        <img src="${p.image}" style="width:100px; height:100px; object-fit:cover; border-radius:12px; cursor:pointer" onclick="viewProduct(${p.id})" alt="${p.name}">
+                        <div style="flex:1">
+                            <h4>${p.name}</h4>
+                            <div style="color:var(--text-muted); font-size:13px">${p.cat}</div>
+                            <div style="font-weight:800; margin:8px 0; font-size:1.2rem">₹${final}</div>
+                            <div style="display:flex; gap:8px">
+                                <button class="btn-buy" style="padding:8px 16px" onclick="addToCart(${p.id})">Add to Cart</button>
+                                <button style="padding:8px 16px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--danger); cursor:pointer" onclick="toggleWish(${p.id}); openWishlist()">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('') : '<div style="text-align:center; padding:60px 20px"><i class="fas fa-heart-broken" style="font-size:60px; color:var(--text-muted); margin-bottom:20px"></i><h3>Wishlist is empty</h3></div>';
+            
+            document.getElementById('wishItems').innerHTML = html;
+            document.getElementById('wishModal').style.display = 'block';
+        }
+
+        function openBag() {
+            if(cart.length === 0) return showToast('Cart is empty!', true);
+            
+            const list = document.getElementById('bagItems');
+            let subtotal = 0;
+            
+            list.innerHTML = cart.map((item, idx) => {
+                const fp = Math.round(item.price * (1 - config.disc/100));
+                const itemTotal = fp * (item.qty || 1);
+                subtotal += itemTotal;
+                
+                return `
+                <div style="display:flex; gap:15px; padding:15px; background:var(--surface-light); border-radius:15px; margin-bottom:12px">
+                    <img src="${item.image}" style="width:80px; height:80px; object-fit:cover; border-radius:12px" alt="${item.name}">
+                    <div style="flex:1">
+                        <h4 style="font-size:1rem">${item.name}</h4>
+                        <div style="color:var(--text-muted); font-size:12px">${item.cat} • ${item.color}</div>
+                        <div style="font-weight:800; margin:8px 0">₹${fp} × ${item.qty} = ₹${itemTotal}</div>
+                        <div style="display:flex; gap:10px; align-items:center">
+                            <div style="display:flex; gap:8px; align-items:center">
+                                <button onclick="changeQty(${idx}, -1)" style="width:32px; height:32px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text-main); cursor:pointer; font-weight:700">-</button>
+                                <span style="font-weight:700; min-width:30px; text-align:center">${item.qty}</span>
+                                <button onclick="changeQty(${idx}, 1)" style="width:32px; height:32px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text-main); cursor:pointer; font-weight:700">+</button>
+                            </div>
+                            <button onclick="removeFromCart(${idx})" style="margin-left:auto; padding:8px 14px; border-radius:10px; border:none; background:var(--danger); color:white; cursor:pointer">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            let discount = 0;
+            if(appliedCoupon) discount = appliedCoupon.disc;
+            const total = Math.max(0, subtotal - discount);
+            
+            document.getElementById('bagSubtotal').innerText = '₹' + subtotal;
+            document.getElementById('bagDiscount').innerText = discount > 0 ? '-₹' + discount : '₹0';
+            document.getElementById('bagTotal').innerText = '₹' + total;
+            
+            setM(method);
+            document.getElementById('cartModal').style.display = 'block';
+        }
+
+        function changeQty(idx, delta) {
+            const item = cart[idx];
+            const prod = inventory.find(p => p.id === item.id);
+            const newQty = (item.qty || 1) + delta;
+            
+            if(newQty < 1) return;
+            if(newQty > prod.stock) return showToast(`Only ${prod.stock} available!`, true);
+            
+            cart[idx].qty = newQty;
+            localStorage.setItem('TF_CART', JSON.stringify(cart));
+            updateBadges();
+            openBag();
+        }
+
+        function removeFromCart(idx) {
+            cart.splice(idx, 1);
+            localStorage.setItem('TF_CART', JSON.stringify(cart));
+            updateBadges();
+            
+            if(cart.length === 0) {
+                closeAll();
+                showToast('Cart cleared!');
+            } else {
+                openBag();
+            }
+        }
+
+        function applyCoupon() {
+            const code = document.getElementById('couponCode').value.toUpperCase().trim();
+            if(!code) return showToast('Enter coupon code!', true);
+            
+            const coupon = config.coupons.find(c => c.code === code);
+            if(!coupon) return showToast('Invalid coupon!', true);
+            
+            const subtotal = cart.reduce((s, item) => s + Math.round(item.price * (1 - config.disc/100)) * (item.qty || 1), 0);
+            
+            if(subtotal < coupon.minOrder) {
+                showToast(`Minimum ₹${coupon.minOrder} required!`, true);
+                return;
+            }
+            
+            appliedCoupon = coupon;
+            showToast(`🎉 Coupon applied! ₹${coupon.disc} off`);
+            openBag();
+        }
+
+        function setM(m) {
+            method = m;
+            const onlineBtn = document.getElementById('mOnline');
+            const codBtn = document.getElementById('mCod');
+            
+            if(m === 'Online') {
+                onlineBtn.style.background = 'var(--grad)';
+                onlineBtn.style.color = 'white';
+                codBtn.style.background = 'var(--surface-light)';
+                codBtn.style.color = 'var(--text-main)';
+                document.getElementById('qrSec').style.display = 'block';
+                document.getElementById('qrImg').src = config.qr;
+                document.getElementById('upiTxt').innerText = config.upi;
+            } else {
+                codBtn.style.background = 'var(--grad)';
+                codBtn.style.color = 'white';
+                onlineBtn.style.background = 'var(--surface-light)';
+                onlineBtn.style.color = 'var(--text-main)';
+                document.getElementById('qrSec').style.display = 'none';
+            }
+        }
+
+        async function placeOrder() {
+            const name = document.getElementById('oName').value.trim();
+            const phone = document.getElementById('oPhone').value.trim();
+            const addr = document.getElementById('oAddr').value.trim();
+            
+            if(!name || !phone || !addr) return showToast('Fill all fields!', true);
+            if(cart.length === 0) return showToast('Cart is empty!', true);
+
+            const oid = "TF" + Date.now().toString().slice(-6);
+            const time = new Date().toLocaleString('en-IN');
+            const subtotal = cart.reduce((s, item) => s + Math.round(item.price * (1 - config.disc/100)) * (item.qty || 1), 0);
+            const discount = appliedCoupon ? appliedCoupon.disc : 0;
+            const total = Math.max(0, subtotal - discount);
+
+            const order = {
+                id: oid, name, phone, addr, items: [...cart], method, 
+                subtotal, discount, total, status: 'Pending', time,
+                coupon: appliedCoupon?.code || null
+            };
+
+            orders.push(order);
+            await saveData('orders', orders);
+
+            cart.forEach(item => {
+                const prod = inventory.find(p => p.id === item.id);
+                if(prod) prod.stock = Math.max(0, prod.stock - (item.qty || 1));
+            });
+            await saveData('inventory', inventory);
+
+            let cust = customers.find(c => c.phone === phone);
+            if(cust) {
+                cust.orders++;
+                cust.totalSpent += total;
+                cust.lastOrder = time;
+            } else {
+                customers.push({phone, name, orders:1, totalSpent:total, lastOrder:time, joined:time});
+            }
+            await saveData('customers', customers);
+
+            const msg = `🎉 *New Order #${oid}*\n\n👤 ${name}\n📞 ${phone}\n📍 ${addr}\n\n🛍️ *Items:*\n${cart.map(i=>`• ${i.name}\n  ₹${Math.round(i.price * (1 - config.disc/100))} × ${i.qty} = ₹${Math.round(i.price * (1 - config.disc/100)) * i.qty}`).join('\n\n')}\n\n💰 *Total:* ₹${total}\n📦 *Payment:* ${method}\n⏰ ${time}`;
+            
+            window.open(`https://wa.me/${config.whatsapp}?text=${encodeURIComponent(msg)}`);
+            
+            cart = [];
+            appliedCoupon = null;
+            localStorage.setItem('TF_CART', JSON.stringify(cart));
+            updateBadges();
+            closeAll();
+            showToast('Order placed! 🎉');
+            
+            setTimeout(() => {
+                renderP(inventory);
+                checkLowStock();
+            }, 500);
+        }
+
+        function authAdmin() {
+            const pin = prompt("🔐 Admin PIN:");
+            if(pin === ADMIN_PIN) openAdmin();
+            else if(pin) showToast('Wrong PIN!', true);
+        }
+
+        function openAdmin() {
+            renderAdminStats();
+            goT('orders');
+            document.getElementById('adminModal').style.display = 'block';
+        }
+
+        function renderAdminStats() {
+            const confirmed = orders.filter(o => o.status === 'Delivered');
+            const pending = orders.filter(o => o.status === 'Pending');
+            const revenue = confirmed.reduce((s, o) => s + o.total, 0);
+            const lowStock = inventory.filter(p => p.stock > 0 && p.stock <= 10);
+            
+            document.getElementById('stRev').innerText = '₹' + revenue.toLocaleString('en-IN');
+            document.getElementById('stPen').innerText = pending.length;
+            document.getElementById('stTot').innerText = orders.length;
+            document.getElementById('stProd').innerText = inventory.length;
+            document.getElementById('stLow').innerText = lowStock.length;
+            document.getElementById('stCust').innerText = customers.length;
+        }
+
+        function goT(tab) {
+            ['t1','t2','t3','t4'].forEach(t => document.getElementById(t)?.classList.remove('active'));
+            ['tabO','tabI','tabS','tabCust'].forEach(t => document.getElementById(t).style.display = 'none');
+            
+            if(tab === 'orders') {
+                document.getElementById('t1').classList.add('active');
+                document.getElementById('tabO').style.display = 'block';
+                renderOrders();
+            } else if(tab === 'inventory') {
+                document.getElementById('t2').classList.add('active');
+                document.getElementById('tabI').style.display = 'block';
+                renderInventory();
+            } else if(tab === 'settings') {
+                document.getElementById('t3').classList.add('active');
+                document.getElementById('tabS').style.display = 'block';
+                loadSettings();
+            } else if(tab === 'customers') {
+                document.getElementById('t4').classList.add('active');
+                document.getElementById('tabCust').style.display = 'block';
+                renderCustomers();
+            }
+        }
+
+        function renderOrders() {
+            const list = document.getElementById('orderList');
+            const sorted = [...orders].reverse();
+            
+            list.innerHTML = sorted.length > 0 ? sorted.map((o, i) => `
+                <div class="order-row">
+                    <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:12px">
+                        <div>
+                            <h4>#${o.id}</h4>
+                            <div style="font-size:11px; color:var(--text-muted)">${o.time}</div>
+                        </div>
+                        <span class="status-tag st-${o.status.toLowerCase()}">${o.status}</span>
+                    </div>
+                    <div style="font-size:13px; margin-bottom:10px">
+                        <div style="margin-bottom:5px"><b>${o.name}</b> • ${o.phone}</div>
+                        <div style="color:var(--text-muted)">${o.items.length} items • ₹${o.total} • ${o.method}</div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-top:10px">
+                        <button class="tab-btn" style="font-size:11px; padding:8px" onclick="updateOrderStatus(${orders.length-1-i}, 'Confirmed')">✓</button>
+                        <button class="tab-btn" style="font-size:11px; padding:8px" onclick="updateOrderStatus(${orders.length-1-i}, 'Shipped')">🚚</button>
+                        <button class="tab-btn" style="font-size:11px; padding:8px" onclick="updateOrderStatus(${orders.length-1-i}, 'Delivered')">📦</button>
+                        <button class="tab-btn" style="font-size:11px; padding:8px; background:var(--danger); color:white; border:none" onclick="deleteOrder(${orders.length-1-i})">🗑️</button>
+                    </div>
+                </div>
+            `).join('') : '<div style="text-align:center; padding:60px 20px; color:var(--text-muted)"><i class="fas fa-inbox" style="font-size:60px; margin-bottom:20px; display:block"></i><h3>No orders yet</h3></div>';
+        }
+
+        async function updateOrderStatus(idx, status) {
+            orders[idx].status = status;
+            await saveData('orders', orders);
+            renderAdminStats();
+            renderOrders();
+            showToast('Status updated!');
+        }
+
+        async function deleteOrder(idx) {
+            if(!confirm('Delete?')) return;
+            orders.splice(idx, 1);
+            await saveData('orders', orders);
+            renderAdminStats();
+            renderOrders();
+            showToast('Order deleted');
+        }
+
+        function renderInventory() {
+            const list = document.getElementById('invList');
+            
+            list.innerHTML = inventory.map((p, i) => `
+                <div class="order-row" style="display:flex; gap:15px; align-items:center">
+                    <img src="${p.image}" style="width:60px; height:60px; object-fit:cover; border-radius:12px" alt="${p.name}">
+                    <div style="flex:1">
+                        <h4 style="font-size:1rem">${p.name}</h4>
+                        <div style="font-size:12px; color:var(--text-muted)">
+                            ${p.cat} • ₹${p.price} • <span style="color:${p.stock<=10?'var(--danger)':'var(--success)'}; font-weight:700">${p.stock} stock</span>
+                        </div>
+                    </div>
+                    <button class="tab-btn" style="background:var(--danger); color:white; border:none" onclick="deleteProduct(${i})"><i class="fas fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+
+        async function addP() {
+            const name = document.getElementById('inN').value.trim();
+            const price = parseInt(document.getElementById('inP').value);
+            const stock = parseInt(document.getElementById('inStock').value);
+            const cat = document.getElementById('inC').value.trim();
+            const color = document.getElementById('inColor').value.trim() || 'Mixed';
+            
+            if(!name || !price || !cat || !stock) return showToast('Fill all fields!', true);
+            if(!uploadedImage) return showToast('Upload image first!', true);
+            
+            const newId = Math.max(...inventory.map(p => p.id), 0) + 1;
+            inventory.push({
+                id: newId, name, price, image: uploadedImage, cat, stock, color
+            });
+            
+            await saveData('inventory', inventory);
+            
+            document.getElementById('inN').value = '';
+            document.getElementById('inP').value = '';
+            document.getElementById('inStock').value = '';
+            document.getElementById('inC').value = '';
+            document.getElementById('inColor').value = '';
+            document.getElementById('imgPreview').style.display = 'none';
+            uploadedImage = '';
+            
+            renderInventory();
+            renderP(inventory);
+            renderFilters();
+            showToast('Product added & synced! ✅');
+        }
+
+        async function deleteProduct(idx) {
+            if(!confirm('Delete this product?')) return;
+            
+            inventory.splice(idx, 1);
+            await saveData('inventory', inventory);
+            renderInventory();
+            renderP(inventory);
+            renderFilters();
+            showToast('Product deleted');
+        }
+
+        function loadSettings() {
+            document.getElementById('sWhatsapp').value = config.whatsapp;
+            document.getElementById('sUpi').value = config.upi;
+            document.getElementById('sQr').value = config.qr;
+            document.getElementById('sDisc').value = config.disc;
+            document.getElementById('sBan').value = config.banner;
+            renderCoupons();
+        }
+
+        function renderCoupons() {
+            const list = document.getElementById('couponList');
+            list.innerHTML = config.coupons.map((c, i) => `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:12px; background:var(--surface-light); border-radius:10px; margin-bottom:8px">
+                    <div>
+                        <b>${c.code}</b>
+                        <div style="font-size:12px; color:var(--text-muted)">₹${c.disc} off • Min: ₹${c.minOrder}</div>
+                    </div>
+                    <button class="tab-btn" style="background:var(--danger); color:white; border:none; padding:8px 12px" onclick="deleteCoupon(${i})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function addCoupon() {
+            const code = document.getElementById('cCode').value.trim().toUpperCase();
+            const disc = parseInt(document.getElementById('cDisc').value);
+            const minOrder = parseInt(document.getElementById('cMin').value);
+            
+            if(!code || !disc || !minOrder) return showToast('Fill all coupon fields!', true);
+            if(config.coupons.find(c => c.code === code)) return showToast('Coupon exists!', true);
+            
+            config.coupons.push({code, disc, minOrder});
+            saveData('config', config);
+            
+            document.getElementById('cCode').value = '';
+            document.getElementById('cDisc').value = '';
+            document.getElementById('cMin').value = '';
+            
+            renderCoupons();
+            showToast('Coupon added!');
+        }
+
+        async function deleteCoupon(idx) {
+            if(!confirm('Delete coupon?')) return;
+            config.coupons.splice(idx, 1);
+            await saveData('config', config);
+            renderCoupons();
+            showToast('Coupon deleted');
+        }
+
+        async function saveConfig() {
+            config.whatsapp = document.getElementById('sWhatsapp').value.trim();
+            config.upi = document.getElementById('sUpi').value.trim();
+            config.qr = document.getElementById('sQr').value.trim();
+            config.disc = parseInt(document.getElementById('sDisc').value) || 0;
+            config.banner = document.getElementById('sBan').value.trim();
+            
+            await saveData('config', config);
+            
+            updateBanner();
+            updateWhatsAppButton();
+            renderP(inventory);
+            renderAdminStats();
+            
+            showToast('Settings saved & synced! ✅');
+        }
+
+        function renderCustomers() {
+            const list = document.getElementById('custList');
+            const sorted = [...customers].sort((a,b) => b.totalSpent - a.totalSpent);
+            
+            list.innerHTML = sorted.length > 0 ? sorted.map(c => `
+                <div class="order-row">
+                    <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:10px">
+                        <div>
+                            <h4>${c.name}</h4>
+                            <div style="font-size:12px; color:var(--text-muted)">${c.phone}</div>
+                        </div>
+                        <div style="text-align:right">
+                            <b style="color:var(--primary)">₹${c.totalSpent.toLocaleString('en-IN')}</b>
+                            <div style="font-size:11px; color:var(--text-muted)">${c.orders} orders</div>
+                        </div>
+                    </div>
+                    <div style="font-size:11px; color:var(--text-muted)">
+                        Last: ${c.lastOrder} • Joined: ${c.joined}
+                    </div>
+                </div>
+            `).join('') : '<div style="text-align:center; padding:60px 20px; color:var(--text-muted)"><i class="fas fa-users" style="font-size:60px; margin-bottom:20px; display:block"></i><h3>No customers yet</h3></div>';
+        }
+
+        function checkLowStock() {
+            const low = inventory.filter(p => p.stock > 0 && p.stock <= 10);
+            if(low.length > 0) {
+                console.log('⚠️ LOW STOCK:', low.map(p => `${p.name}: ${p.stock}`).join(', '));
+            }
+        }
+
+        function exportCSV(type) {
+            let data = [];
+            const today = new Date().toLocaleDateString('en-IN');
+            
+            if(type === 'today') {
+                data = orders.filter(o => o.time.includes(today));
+                if(data.length === 0) return showToast('No orders today!', true);
+            } else {
+                data = orders;
+            }
+            
+            let csv = 'Order ID,Date,Customer,Phone,Items,Total,Status,Payment\n';
+            data.forEach(o => {
+                const items = o.items.map(i => `${i.name}(${i.qty})`).join('; ');
+                csv += `${o.id},${o.time},${o.name},${o.phone},"${items}",${o.total},${o.status},${o.method}\n`;
+            });
+            
+            const blob = new Blob([csv], {type: 'text/csv'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `TanviFashion_${type}_${Date.now()}.csv`;
+            a.click();
+            
+            showToast('CSV exported! 📥');
+        }
+
+        function waReport() {
+            const today = new Date().toLocaleDateString('en-IN');
+            const todayOrders = orders.filter(o => o.time.includes(today));
+            const todayRevenue = todayOrders.filter(o => o.status === 'Delivered').reduce((s, o) => s + o.total, 0);
+            const pendingOrders = orders.filter(o => o.status === 'Pending').length;
+            const lowStock = inventory.filter(p => p.stock > 0 && p.stock <= 10);
+            
+            const report = `📊 *TANVI FASHION - DAILY REPORT*\n📅 ${today}\n\n💰 Revenue: ₹${todayRevenue.toLocaleString('en-IN')}\n📦 Today Orders: ${todayOrders.length}\n⏳ Pending: ${pendingOrders}\n⚠️ Low Stock: ${lowStock.length}\n\n${lowStock.length > 0 ? '🔴 *LOW STOCK:*\n' + lowStock.map(p => `• ${p.name}: ${p.stock}`).join('\n') : ''}\n\n✅ Tanvi Fashion`;
+            
+            window.open(`https://wa.me/${config.whatsapp}?text=${encodeURIComponent(report)}`);
+        }
+
+        function filterP() {
+            const search = document.getElementById('pSearch').value.toLowerCase().trim();
+            
+            if(!search) {
+                renderP(inventory);
+                return;
+            }
+            
+            const filtered = inventory.filter(p => 
+                p.name.toLowerCase().includes(search) || 
+                p.cat.toLowerCase().includes(search) ||
+                (p.color && p.color.toLowerCase().includes(search))
+            );
+            
+            renderP(filtered);
+        }
+
+        function filterP() {
+            const search = document.getElementById('pSearch').value.toLowerCase().trim();
+            
+            if(!search) {
+                renderP(inventory);
+                return;
+            }
+            
+            const filtered = inventory.filter(p => 
+                p.name.toLowerCase().includes(search) || 
+                p.cat.toLowerCase().includes(search) ||
+                (p.color && p.color.toLowerCase().includes(search))
+            );
+            
+            renderP(filtered);
+        }
+
+        function toggleT() {
+            document.body.classList.toggle('light-mode');
+            const icon = document.getElementById('tIcon');
+            icon.className = document.body.classList.contains('light-mode') ? 'fas fa-sun' : 'fas fa-moon';
+            localStorage.setItem('TF_THEME', document.body.classList.contains('light-mode') ? 'light' : 'dark');
+        }
+
+        function closeAll() {
+            document.getElementById('cartModal').style.display = 'none';
+            document.getElementById('adminModal').style.display = 'none';
+            document.getElementById('productModal').style.display = 'none';
+            document.getElementById('wishModal').style.display = 'none';
+        }
+
+        function showToast(msg, error = false) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:${error?'var(--danger)':'var(--success)'}; color:white; padding:15px 30px; border-radius:15px; z-index:9999; font-weight:700; box-shadow:0 10px 30px rgba(0,0,0,0.5); animation:slideUp 0.3s ease`;
+            toast.innerText = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        window.addEventListener('load', init);
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'Escape') closeAll();
+        });
+
+        document.querySelectorAll('.overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if(e.target === overlay) closeAll();
+            });
+        });
+    </script>
+</body>
+</html>
